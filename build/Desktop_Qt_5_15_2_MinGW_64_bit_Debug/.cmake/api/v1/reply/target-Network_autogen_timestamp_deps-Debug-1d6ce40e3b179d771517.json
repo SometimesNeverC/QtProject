@@ -1,0 +1,34 @@
+{
+	"backtrace" : 0,
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : 
+		[
+			"src/network/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 0,
+			"id" : "Core::@0618756b1ff51bca1a0e"
+		}
+	],
+	"id" : "Network_autogen_timestamp_deps::@311edf953348ef8fadde",
+	"isGeneratorProvided" : true,
+	"name" : "Network_autogen_timestamp_deps",
+	"paths" : 
+	{
+		"build" : "src/network",
+		"source" : "src/network"
+	},
+	"sources" : [],
+	"type" : "UTILITY"
+}

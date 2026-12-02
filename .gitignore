@@ -1,0 +1,16 @@
+
+build-*
+*.pro.user
+*.pro.user.*
+*.qrc~
+*.ui~
+*.h~
+*.cpp~
+*.o
+*.obj
+*.exe
+*.log
+Makefile*
+moc_*.cpp
+ui_*.h
+

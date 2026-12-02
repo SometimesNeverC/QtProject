@@ -1,0 +1,34 @@
+{
+	"backtrace" : 0,
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : 
+		[
+			"src/ui/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 0,
+			"id" : "Network::@311edf953348ef8fadde"
+		}
+	],
+	"id" : "UI_autogen_timestamp_deps::@e0ce1d6ecae3dc67b834",
+	"isGeneratorProvided" : true,
+	"name" : "UI_autogen_timestamp_deps",
+	"paths" : 
+	{
+		"build" : "src/ui",
+		"source" : "src/ui"
+	},
+	"sources" : [],
+	"type" : "UTILITY"
+}

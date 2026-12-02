@@ -1,0 +1,2 @@
+F:/Qtproject/demo/.qtcreator/qtc-cmake-presets-DJeScQBp/mingw64/build/CMakeFiles/edit_cache.dir
+F:/Qtproject/demo/.qtcreator/qtc-cmake-presets-DJeScQBp/mingw64/build/CMakeFiles/rebuild_cache.dir
