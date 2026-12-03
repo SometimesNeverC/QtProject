@@ -16,6 +16,10 @@ TcpBackend::~TcpBackend()
 //客户端连接
 bool TcpBackend::connectToHost(const QString &host, quint16 port)
 {
+    if(m_mode == TcpMode::Server){
+        server->close();
+    }
+    m_mode = TcpMode::Client;
     m_socket->connectToHost(QHostAddress(host),port);
     if(m_socket->state() == QAbstractSocket::ConnectedState){
         emit connected();
@@ -31,17 +35,25 @@ bool TcpBackend::connectToHost(const QString &host, quint16 port)
 //服务端开启
 bool TcpBackend::listen(quint16 port)
 {
-    bool ok = server->listen(QHostAddress::AnyIPv4,port);
-    if(!ok){
-        return false;
+    // 如果之前是客户端，断开 socket
+    if (m_mode == TcpMode::Client) {
+        m_socket->abort();
     }
-    else return true;
+    m_mode = TcpMode::Server;
+
+    return server->listen(QHostAddress::Any, port);
 }
 
 //发送数据
 qint64 TcpBackend::writeData(const QByteArray &data)
 {
-    return m_socket->write(data);
+    if(m_mode == TcpMode::Client || m_mode == TcpMode::Server)
+    {
+        if (m_socket && m_socket->isOpen()) {
+            return m_socket->write(data);
+        }
+    }
+    return -1;
 }
 
 void TcpBackend::onReadyRead()
@@ -54,19 +66,36 @@ void TcpBackend::onReadyRead()
 
 void TcpBackend::onNewConnection()
 {
-    if(!server->hasPendingConnections()){
-        qDebug()<<"tcp服务连接失败";
-        emit disconnect();
+    if (m_mode != TcpMode::Server)
+        return;
+
+    QTcpSocket *newClient = server->nextPendingConnection();
+    if (!newClient)
+        return;
+
+    // 已有客户端，先断开旧的
+    if (m_socket) {
+        m_socket->disconnectFromHost();
+        m_socket->deleteLater();
     }
-    m_socket = server->nextPendingConnection();
-    QString addr = m_socket->peerAddress().toString();
-    emit clientConnected(addr);
-    connect(m_socket,&QTcpSocket::readyRead,this,&TcpBackend::onReadyRead);
+    m_socket = newClient;
+
+    connect(m_socket, &QTcpSocket::readyRead, this, [this](){
+        //emit dataReceived(m_socket->readAll());
+        this->onReadyRead();
+    });
+    connect(m_socket, &QTcpSocket::disconnected, this, &TcpBackend::disconnected);
+    emit clientConnected(m_socket->peerAddress().toString());
 }
 
 void TcpBackend::close()
 {
-    server->close();
-    m_socket->close();
-    emit disconnected();
+    if (m_mode == TcpMode::Client) {
+        //立即关闭socket
+        m_socket->abort();
+    } else if (m_mode == TcpMode::Server) {
+        server->close();
+        if (m_socket)
+            m_socket->abort();
+    }
 }

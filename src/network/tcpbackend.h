@@ -30,6 +30,7 @@ signals:
 private:
     QTcpSocket *m_socket = nullptr;
     QTcpServer *server = nullptr;
+    TcpMode m_mode;
 };
 
 #endif // TCPBACKEND_H

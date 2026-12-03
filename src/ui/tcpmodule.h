@@ -31,8 +31,9 @@ private:
     QPushButton *loadBtn = nullptr;
     QPushButton *saveBtn = nullptr;
 
-
     Ui::TcpModule *ui;
+    TcpBackend *m_backend = nullptr;
+
 };
 
 #endif // TCPMODULE_H

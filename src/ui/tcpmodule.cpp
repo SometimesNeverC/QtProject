@@ -5,6 +5,7 @@ TcpModule::TcpModule(QWidget *parent)
     : ModuleBase(parent)
     , ui(new Ui::TcpModule)
 {
+    m_backend = new TcpBackend(this);
     setupConfigUi();
 }
 
@@ -32,6 +33,11 @@ void TcpModule::setupConfigUi()
     m_actionLayout->addWidget(loadBtn);
     m_actionLayout->addWidget(saveBtn);
     m_actionLayout->addStretch();
+
+    //填充combox
+    ui.comboBox->addItem(tr("TCP Client"));
+    ui.comboBox->addItem(tr("TCP Server"));
+
 }
 
 bool TcpModule::open()
@@ -54,5 +60,3 @@ void TcpModule::retranslateUi()
 {
     ModuleBase::retranslateUi();
 }
-
-
