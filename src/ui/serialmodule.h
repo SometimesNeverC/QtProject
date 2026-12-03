@@ -19,7 +19,6 @@
 
 #ifndef SERIALMODULE_H
 #define SERIALMODULE_H
-
 #include "modulebase.h"
 #include "serialbackend.h"
 #include <QComboBox>

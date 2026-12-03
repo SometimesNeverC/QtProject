@@ -1,2 +1,0 @@
-D:\QtInstall\Tools\mingw810_64\bin\ar.exe qc libNetwork.a CMakeFiles/Network.dir/Network_autogen/mocs_compilation.cpp.obj CMakeFiles/Network.dir/serialbackend.cpp.obj CMakeFiles/Network.dir/udpbackend.cpp.obj
-D:\QtInstall\Tools\mingw810_64\bin\ranlib.exe libNetwork.a
