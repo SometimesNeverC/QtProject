@@ -33,6 +33,7 @@
 #include <QQuickItem>
 #include <QNetworkInterface>
 
+extern void qInitResources_resources_resources();
 UdpModule::UdpModule(QWidget *parent) : ModuleBase(parent)
 {
     Q_INIT_RESOURCE(udp);  // 注册 udp.qrc 中的 QML 资源
@@ -63,7 +64,7 @@ void UdpModule::setupQmlUi()
     m_quickWidget = new QQuickWidget(this);
     m_quickWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     m_quickWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    m_quickWidget->setFixedHeight(200);  // 固定高度，避免布局问题
+    m_quickWidget->setFixedHeight(300);  // 固定高度，避免布局问题
 
     m_quickWidget->setSource(QUrl("qrc:/qml/UdpUI.qml"));
 

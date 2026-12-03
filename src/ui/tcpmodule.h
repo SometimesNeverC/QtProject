@@ -1,0 +1,38 @@
+#ifndef TCPMODULE_H
+#define TCPMODULE_H
+
+#include <QWidget>
+#include "modulebase.h"
+#include "tcpbackend.h"
+#include <QDebug>
+
+namespace Ui {
+class TcpModule;
+}
+
+class TcpModule : public ModuleBase
+{
+    Q_OBJECT
+
+public:
+    explicit TcpModule(QWidget *parent = nullptr);
+    ~TcpModule();
+
+    // ===== ModuleBase 纯虚函数 =====
+    bool    open() override;
+    void    close() override;
+    qint64  writeData(const QByteArray &data) override;
+    QString moduleName() const override { return "TCP"; }
+    void    retranslateUi() override;
+
+private:
+    void setupConfigUi();
+    QPushButton *bindBtn = nullptr;
+    QPushButton *loadBtn = nullptr;
+    QPushButton *saveBtn = nullptr;
+
+
+    Ui::TcpModule *ui;
+};
+
+#endif // TCPMODULE_H

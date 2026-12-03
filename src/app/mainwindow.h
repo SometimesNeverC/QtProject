@@ -36,6 +36,7 @@
 
 class SerialModule;
 class UdpModule;
+class TcpModule;
 
 // TODO[练习1]: 添加 SettingsManager 头文件
 // #include "settingsmanager.h"
@@ -85,6 +86,7 @@ private:
 
     SerialModule *m_serialModule = nullptr;
     UdpModule    *m_udpModule    = nullptr;
+    TcpModule *m_tcpModule = nullptr;
 };
 
 #endif // MAINWINDOW_H
