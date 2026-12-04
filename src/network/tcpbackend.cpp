@@ -5,7 +5,18 @@ TcpBackend::TcpBackend(QObject *parent)
 {
     server = new QTcpServer(this);
     m_socket = new QTcpSocket(this);
+
     connect(server,&QTcpServer::newConnection,this,&TcpBackend::onNewConnection);
+    connect(m_socket, &QTcpSocket::connected, this, [this](){
+        onConnect();
+    });
+    connect(m_socket, &QTcpSocket::errorOccurred, this, [this](QAbstractSocket::SocketError err){
+        qDebug() << "socket error:" << err << m_socket->errorString();
+        emit errorOccurred(m_socket->errorString());
+    });
+    connect(m_socket, &QTcpSocket::disconnected, [this](){
+        onDisConnect();
+    });
 }
 
 TcpBackend::~TcpBackend()
@@ -20,16 +31,13 @@ bool TcpBackend::connectToHost(const QString &host, quint16 port)
         server->close();
     }
     m_mode = TcpMode::Client;
-    m_socket->connectToHost(QHostAddress(host),port);
-    if(m_socket->state() == QAbstractSocket::ConnectedState){
-        emit connected();
-        return true;
-    }
-    else
+    if(host.isEmpty() || !port)
     {
-        emit disconnected();
         return false;
     }
+    m_socket->abort();
+    m_socket->connectToHost(QHostAddress(host),port);
+    return true;
 }
 
 //服务端开启
@@ -40,8 +48,7 @@ bool TcpBackend::listen(quint16 port)
         m_socket->abort();
     }
     m_mode = TcpMode::Server;
-
-    return server->listen(QHostAddress::Any, port);
+    return server->listen(QHostAddress::AnyIPv4, port);
 }
 
 //发送数据
@@ -56,16 +63,9 @@ qint64 TcpBackend::writeData(const QByteArray &data)
     return -1;
 }
 
-void TcpBackend::onReadyRead()
-{
-    if(sender()){
-        QByteArray dataGra = m_socket->readAll();
-        emit dataReceived(dataGra);
-    }
-}
-
 void TcpBackend::onNewConnection()
 {
+    qDebug() << "新连接";
     if (m_mode != TcpMode::Server)
         return;
 
@@ -81,21 +81,33 @@ void TcpBackend::onNewConnection()
     m_socket = newClient;
 
     connect(m_socket, &QTcpSocket::readyRead, this, [this](){
-        //emit dataReceived(m_socket->readAll());
-        this->onReadyRead();
+        emit dataReceived(m_socket->readAll());
     });
-    connect(m_socket, &QTcpSocket::disconnected, this, &TcpBackend::disconnected);
+
     emit clientConnected(m_socket->peerAddress().toString());
+}
+
+void TcpBackend::onConnect()
+{
+    connect(m_socket, &QTcpSocket::readyRead, this, [this](){
+        emit dataReceived(m_socket->readAll());
+    });
+    emit connected();
+}
+
+void TcpBackend::onDisConnect()
+{
+    emit disconnected();
 }
 
 void TcpBackend::close()
 {
     if (m_mode == TcpMode::Client) {
         //立即关闭socket
-        m_socket->abort();
+        m_socket->abort(); 
     } else if (m_mode == TcpMode::Server) {
         server->close();
         if (m_socket)
-            m_socket->abort();
+            m_socket->abort();   
     }
 }

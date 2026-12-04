@@ -17,8 +17,9 @@ public:
     bool listen(quint16 port); //服务器模式
     void close();
     qint64 writeData(const QByteArray &data);
-    void onReadyRead();
     void onNewConnection();
+    void onConnect();
+    void onDisConnect();
 
 signals:
     void dataReceived(const QByteArray&data);

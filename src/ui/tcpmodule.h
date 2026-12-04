@@ -5,6 +5,7 @@
 #include "modulebase.h"
 #include "tcpbackend.h"
 #include <QDebug>
+#include <QComboBox>
 
 namespace Ui {
 class TcpModule;
@@ -25,11 +26,18 @@ public:
     QString moduleName() const override { return "TCP"; }
     void    retranslateUi() override;
 
+private slots:
+    void upDataForm(bool status);
+    void onOpenCloseClicked();
+    void onSaveConfigClicked();
+    void onLoadConfigClicked();
+
 private:
     void setupConfigUi();
     QPushButton *bindBtn = nullptr;
     QPushButton *loadBtn = nullptr;
     QPushButton *saveBtn = nullptr;
+    QComboBox *clientBox = nullptr;
 
     Ui::TcpModule *ui;
     TcpBackend *m_backend = nullptr;
