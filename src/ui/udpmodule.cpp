@@ -33,6 +33,7 @@
 #include <QQuickItem>
 #include <QNetworkInterface>
 
+extern void qInitResources_resources_resources();
 UdpModule::UdpModule(QWidget *parent) : ModuleBase(parent)
 {
     Q_INIT_RESOURCE(udp);  // 注册 udp.qrc 中的 QML 资源
@@ -63,7 +64,7 @@ void UdpModule::setupQmlUi()
     m_quickWidget = new QQuickWidget(this);
     m_quickWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
     m_quickWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    m_quickWidget->setFixedHeight(200);  // 固定高度，避免布局问题
+    m_quickWidget->setFixedHeight(300);  // 固定高度，避免布局问题
 
     m_quickWidget->setSource(QUrl("qrc:/qml/UdpUI.qml"));
 
@@ -110,7 +111,7 @@ bool UdpModule::open()
     }
     m_isOpen = true;
     m_sendBtn->setEnabled(true);
-    appendLog(tr("UDP bound to port %1").arg(m_localPort), QColor("#00AA55"));
+    appendLog(tr("UDP bound to port %1").arg(m_localPort), QColor(0x00AA55));
     emit statusChanged(true);
     return true;
 }
@@ -121,7 +122,7 @@ void UdpModule::close()
     m_backend->close();
     m_isOpen = false;
     m_sendBtn->setEnabled(false);
-    appendLog(tr("UDP closed"), QColor("#FF8C00"));
+    appendLog(tr("UDP closed"), QColor(0xFF8C00));
     emit statusChanged(false);
 }
 
@@ -155,7 +156,7 @@ void UdpModule::saveConfig(int localPort, const QString &targetIp, int targetPor
     s->setValue("Udp/LocalPort", localPort);
     s->setValue("Udp/TargetIP", targetIp);
     s->setValue("Udp/TargetPort", targetPort);
-    appendLog(tr("Configuration saved"), QColor("#00AA55"));
+    appendLog(tr("Configuration saved"), QColor(0x00AA55));
 }
 
 void UdpModule::loadConfig()
@@ -173,7 +174,7 @@ void UdpModule::loadConfig()
     emit targetIpChanged();
     emit targetPortChanged();
 
-    appendLog(tr("Configuration loaded: %1:%2").arg(ip).arg(target), QColor("#0078D4"));
+    appendLog(tr("Configuration loaded: %1:%2").arg(ip).arg(target), QColor(0x0078D4));
 }
 
 QString UdpModule::localAddresses() const

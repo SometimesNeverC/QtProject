@@ -78,11 +78,27 @@ public:
     int lastUdpPort() const { return m_settings.value("UDP/LastPort", 5000).toInt(); }
     void setLastUdpPort(int port) { m_settings.setValue("UDP/LastPort", port); }
 
+    //TCP 配置
+    quint16 lastTcpPort() const {
+        return m_settings.value("TCP/LastPort", 8000).toUInt();
+    }
+    void setLastTcpPort(quint16 port) {
+        m_settings.setValue("TCP/LastPort",port);
+    }
+
+    QString lastTcpIp() const{
+        return m_settings.value("TCP/LastIp").toString();
+    }
+    void setLastTcpIp(const QString &Ip){
+        m_settings.setValue("TCP/LastIp",Ip);
+    }
+
     // 通用 setValue / value（UDP 等模块直接使用）
     void setValue(const QString &key, const QVariant &value) { m_settings.setValue(key, value); }
     QVariant value(const QString &key, const QVariant &defaultValue = QVariant()) const { return m_settings.value(key, defaultValue); }
 
     // TODO[练习1]: 扩展更多 getter/setter
+
 
 private:
     SettingsManager() : m_settings("SDA_Demo", "SDA_Demo") {}

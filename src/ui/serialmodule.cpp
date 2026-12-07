@@ -79,7 +79,7 @@ bool SerialModule::open()
     s->setLastSerialPort(portName);
     s->setLastBaudRate(baudRate);
 
-    appendLog(tr("Serial %1 opened (%2bps)").arg(portName).arg(baudRate), QColor("#00AA55"));
+    appendLog(tr("Serial %1 opened (%2bps)").arg(portName).arg(baudRate), QColor(0x00AA55));
     emit statusChanged(true);
     return true;
 }
@@ -90,7 +90,7 @@ void SerialModule::close()
     m_backend->close();
     m_isOpen = false;
     setUiEnabled(true);
-    appendLog(tr("Serial disconnected"), QColor("#FF8C00"));
+    appendLog(tr("Serial disconnected"), QColor(0xFF8C00));
     emit statusChanged(false);
 }
 
@@ -193,7 +193,7 @@ void SerialModule::onSaveConfigClicked()
     auto *s = SettingsManager::instance();
     s->setLastSerialPort(portName);
     s->setLastBaudRate(baudRate);
-    appendLog(tr("Configuration saved: %1 @ %2bps").arg(portName).arg(baudRate), QColor("#00AA55"));
+    appendLog(tr("Configuration saved: %1 @ %2bps").arg(portName).arg(baudRate), QColor(0x00AA55));
 }
 
 void SerialModule::onLoadConfigClicked()
@@ -206,7 +206,7 @@ void SerialModule::onLoadConfigClicked()
         if (idx >= 0) m_portCombo->setCurrentIndex(idx);
     }
     if (baud > 0) m_baudCombo->setCurrentText(QString::number(baud));
-    appendLog(tr("Configuration loaded: %1 @ %2bps").arg(port).arg(baud), QColor("#0078D4"));
+    appendLog(tr("Configuration loaded: %1 @ %2bps").arg(port).arg(baud), QColor(0x0078D4));
 }
 
 // ==================== 串口扫描 ====================

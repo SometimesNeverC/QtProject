@@ -36,7 +36,7 @@
  *   必须由子类 override 后才能 new
  *
  * 【依赖关系】
- *   ModuleBase 属于 Core 层（最底层），只能依赖 Qt6::Widgets，
+ *   ModuleBase 属于 Core 层（最底层），只能依赖 Qt5::Widgets，
  *   不能依赖项目的其他任何模块。
  */
 

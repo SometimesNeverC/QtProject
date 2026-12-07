@@ -22,7 +22,11 @@ add_library(UI STATIC
     thememanager.h      thememanager.cpp        # 主题管理器（日间/夜间）
     serialconfig.ui                            # 串口配置对话框（Qt Designer 编辑）
     resources/resources.qrc                    # 公共资源：图标、QSS 样式表
-    udp.qrc                                    # UDP 模块专用 QML 资源
+    udp.qrc
+    tcpmodule.h tcpmodule.cpp tcpmodule.ui
+    http.qrc
+    httpmodule.h httpmodule.cpp
+    # UDP 模块专用 QML 资源
 )
 
 # 头文件搜索路径

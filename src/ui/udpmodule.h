@@ -32,6 +32,7 @@
 #include "modulebase.h"
 #include "udpbackend.h"
 #include <QQuickWidget>
+#include <QDebug>
 
 class LedIndicator;
 

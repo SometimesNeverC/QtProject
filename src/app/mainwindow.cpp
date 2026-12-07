@@ -18,6 +18,8 @@
 #include "serialmodule.h"
 #include "udpmodule.h"
 #include "thememanager.h"
+#include "tcpmodule.h"
+#include "httpmodule.h"
 
 // TODO[练习1]: #include "settingsmanager.h"
 // TODO[练习2]: #include "languagemanager.h"
@@ -61,6 +63,15 @@ MainWindow::MainWindow(QWidget *parent)
     m_udpModule = new UdpModule();
     m_tabWidget->addTab(m_udpModule,
         QIcon(":/icons/tab_udp.svg"), tr("UDP"));
+
+    // 创建 TCP 模块 → 标签页 2
+    m_tcpModule = new TcpModule();
+    m_tabWidget->addTab(m_tcpModule,QIcon(),tr("TCP"));
+
+    // 创建 HTTP 模块 → 标签页 3
+    m_httpModule = new HttpModule();
+    m_tabWidget->addTab(m_httpModule,QIcon(),tr("HTTP"));
+
 
     setCentralWidget(m_tabWidget);
     setupMenuBar();
