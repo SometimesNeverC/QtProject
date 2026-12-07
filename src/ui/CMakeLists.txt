@@ -23,7 +23,10 @@ add_library(UI STATIC
     serialconfig.ui                            # 串口配置对话框（Qt Designer 编辑）
     resources/resources.qrc                    # 公共资源：图标、QSS 样式表
     udp.qrc
-    tcpmodule.h tcpmodule.cpp tcpmodule.ui                                    # UDP 模块专用 QML 资源
+    tcpmodule.h tcpmodule.cpp tcpmodule.ui
+    http.qrc
+    httpmodule.h httpmodule.cpp
+    # UDP 模块专用 QML 资源
 )
 
 # 头文件搜索路径
