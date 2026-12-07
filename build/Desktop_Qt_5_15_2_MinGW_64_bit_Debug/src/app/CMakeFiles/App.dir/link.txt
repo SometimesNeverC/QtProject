@@ -1,3 +1,0 @@
-D:\QtInstall\Tools\CMake_64\bin\cmake.exe -E rm -f CMakeFiles\App.dir/objects.a
-D:\QtInstall\Tools\mingw810_64\bin\ar.exe qc CMakeFiles\App.dir/objects.a @CMakeFiles\App.dir\objects1.rsp
-D:\QtInstall\Tools\mingw810_64\bin\g++.exe -g -Wl,--whole-archive CMakeFiles\App.dir/objects.a -Wl,--no-whole-archive -o App.exe -Wl,--out-implib,libApp.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\App.dir\linkLibs.rsp
