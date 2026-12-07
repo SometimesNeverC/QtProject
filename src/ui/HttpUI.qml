@@ -18,57 +18,84 @@ Rectangle {
     property QtObject module: null    ///< HttpModule*  — UI 层模块
     property bool nightMode: false
 
+    function cardC() { return nightMode ? "#252536" : "white" }
+    function borderC() { return nightMode ? "#3a3a4a" : "#e0e0e0" }
+    function subC() { return nightMode ? "#888" : "#ffff" }
+    function acC() { return nightMode ? "#60a5fa" : "#0078D4" }
 
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 8
-        spacing: 6
+        anchors.margins: 6
+        spacing: 8
 
-        // 请求行区域：方法 + URL
-        RowLayout {
+        //标题行
+        RowLayout{
             Layout.fillWidth: true
-            spacing: 4
-            ComboBox {
-                id: methodBox
-                model: ["GET", "POST", "PUT", "DELETE"]
-                currentIndex: 0
-            }
-            TextField {
-                id: urlEdit
-                Layout.fillWidth: true
-                text: "http://httpbin.org/get"
+            Rectangle { width: 3; height: 18; color: acC(); radius: 1.5 }
+            Text {
+                text: qsTr("HTTP 配置"); font.pixelSize: 15; font.bold: true
+                color: nightMode ? "#ddd" : "#1a1a2e"
             }
         }
 
-        // 请求头输入
-        GroupBox {
-            title: "请求头(每行 key:value)"
+        //配置卡片
+        Rectangle{
             Layout.fillWidth: true
-            height: 100
-            TextEdit {
-                anchors.fill: parent
-                id: headerEdit
-                text: "Content-Type: application/json"
-            }
-        }
+            implicitHeight: grid.implicitHeight + 16
+            color: cardC(); radius: 6; border.color: borderC()
 
-        // 请求Body输入
-        GroupBox {
-            title: "请求Body"
-            Layout.fillWidth: true
-            height:120
-            TextEdit {
-                anchors.fill: parent
-                id: bodyEdit
+            GridLayout{
+                id: grid
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.top: parent.top; anchors.margins: 8
+                columns: 2; rowSpacing: 8; columnSpacing: 8
+
+                // 请求行区域：方法 + URL
+                ComboBox {
+                    id: methodBox
+                    model: ["GET", "POST", "PUT", "DELETE"]
+                    currentIndex: 0
+                }
+                TextField {
+                    id: urlEdit
+                    Layout.fillWidth: true
+                    text: "http://httpbin.org/get"
+                }
+
+                // 请求头输入
+                Text{ text: qsTr("请求头(每行 key:value)"); color: subC()}
+                TextField {
+                    id: headerEdit
+                    text: "Content-Type: application/json"
+                    Layout.fillWidth: true
+                }
+
+                // 请求Body输入
+                Text{ text: qsTr("请求Body"); color: subC()}
+                TextField {
+                    id: bodyEdit
+
+                    Layout.fillWidth: true
+                }
             }
+
         }
 
         // 操作按钮
         RowLayout {
             Button {
-                text: "发送请求"
+
+                contentItem: Text {
+                    text: "发送请求"
+                    color: "white"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
                 enabled: httpBackend !== null && !httpBackend.isBusy
+                background: Rectangle { radius: 4
+                    color: httpBackend !== null && !httpBackend.isBusy ? "#0078D4" : "#c0c0c0"
+                }
                 onClicked: {
                     if (httpBackend) {
                                 httpBackend.sendRequest(
@@ -82,56 +109,17 @@ Rectangle {
             }
             Button {
                 text: "取消请求"
+                background: Rectangle{
+                    radius:4
+                }
                 onClicked: {
                     if (httpBackend) httpBackend.cancelRequest()
                 }
             }
             Label {
                 text: "状态码：" + (httpBackend ? httpBackend.statusCode : 0)
+                color: subC()
             }
         }
-
-        //响应头
-        // GroupBox {
-        //     title: "响应头"
-        //     Layout.fillWidth: true
-        //     height: 100
-        //     TextEdit {
-        //         anchors.fill: parent
-        //         readOnly: true
-        //         text: httpBackend ? httpBackend.responseHeaders : ""
-        //     }
-        // }
-
-        // // 响应体
-        // GroupBox {
-        //     title: "响应Body(自动美化JSON)"
-        //     Layout.fillWidth: true
-        //     Layout.fillHeight: true
-        //     TextEdit {
-        //         anchors.fill: parent
-        //         readOnly: true
-        //         text: httpBackend ? httpBackend.responseBody : ""
-        //     }
-        // }
-
-        // // 日志输出
-        // GroupBox {
-        //     title:"运行日志"
-        //     height:120
-        //     Layout.fillWidth:true
-        //     TextEdit {
-        //         id: logView
-        //         anchors.fill:parent
-        //         readOnly:true
-        //     }
-        // }
     }
-
-    // Connections {
-    //     target: httpBackend
-    //     function onLogMessage(msg){
-    //         logView.append(msg)
-    //     }
-    // }
 }

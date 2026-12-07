@@ -1,6 +1,5 @@
 #include "httpmodule.h"
 #include "thememanager.h"
-#include "settingsmanager.h"
 #include <QVBoxLayout>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -22,6 +21,10 @@ HttpModule::HttpModule(QWidget *parent)
     // m_statusLabel->hide();
     // 加载 QML 配置界面
     setupQmlUI();
+    //打开发送按钮
+    m_sendBtn->setEnabled(true);
+
+    //链接信号与槽
     connect(m_backend,&HttpBackend::responseHeadersChanged,this,&HttpModule::handleHeaderData);
     connect(m_backend,&HttpBackend::responseBodyChanged,this,&HttpModule::handleDataReceived);
 
@@ -31,7 +34,7 @@ void HttpModule::setupQmlUI()
 {
     m_quickWidget = new QQuickWidget(this);
     m_quickWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    m_quickWidget->setFixedHeight(300);
+    m_quickWidget->setFixedHeight(250);
 
     // 检查 QML 加载错误
     if (m_quickWidget->status() == QQuickWidget::Error) {
@@ -57,9 +60,9 @@ void HttpModule::setupQmlUI()
     // 主题切换时同步通知 QML
     connect(ThemeManager::instance(), &ThemeManager::themeChanged, this,
             [this](ThemeManager::Theme t) {
-                QQmlContext *ctx = m_quickWidget->rootContext();
+                QQuickItem *ctx = m_quickWidget->rootObject();
                 if (ctx) {
-                    ctx->setContextProperty("nightMode",
+                    ctx->setProperty("nightMode",
                                             t == ThemeManager::Night);
                 }
             });

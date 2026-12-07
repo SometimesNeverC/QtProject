@@ -90,10 +90,10 @@ bool TcpModule::open()
     }
 
     qDebug() << ok;
-    if (ok) {
-        m_isOpen = true;
-        upDataForm(true);
-    }
+    if (!ok) return false;
+
+    m_isOpen = true;
+    upDataForm(true);
     setUiEnabled(false);
 
     //保存最后使用的配置
