@@ -1,4 +1,7 @@
 
+build/
+.qtcreator/
+*.user
 build-*
 *.pro.user
 *.pro.user.*
@@ -13,4 +16,3 @@ build-*
 Makefile*
 moc_*.cpp
 ui_*.h
-
