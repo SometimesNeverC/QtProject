@@ -79,6 +79,12 @@ find_package(Qt5 REQUIRED COMPONENTS
     QuickWidgets      # 在 QWidget 窗口中嵌入 QML 界面
 )
 
+add_library(Qt5::Mqtt UNKNOWN IMPORTED)
+set_target_properties(Qt5::Mqtt PROPERTIES
+    INTERFACE_INCLUDE_DIRECTORIES "D:/QtInstall/5.15.2/mingw81_64/include"
+    IMPORTED_LOCATION "D:/QtInstall/5.15.2/mingw81_64/lib/libQt5Mqtt.a"
+)
+
 # ---- 子目录（严格按依赖顺序） ----
 # add_subdirectory() 告诉 CMake "去这个目录找 CMakeLists.txt 并处理它"。
 # 顺序非常重要：必须先定义被依赖的 target，后面的 target 才能引用它。

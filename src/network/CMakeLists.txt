@@ -41,4 +41,5 @@ target_link_libraries(Network PUBLIC
     Core                       # 使用 ModuleBase 基类 + SettingsManager
     Qt5::SerialPort            # QSerialPort、QSerialPortInfo
     Qt5::Network               # QUdpSocket、QHostAddress
+    Qt5::Mqtt
 )

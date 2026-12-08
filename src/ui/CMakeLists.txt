@@ -44,4 +44,5 @@ target_link_libraries(UI PUBLIC
     Network                      # 通过 ModuleBase 接口操作通信后端
     Qt5::OpenGL           # OpenGL 渲染支持
     Qt5::QuickWidgets            # QWidget 中嵌入 QML
+    Qt5::Mqtt
 )
