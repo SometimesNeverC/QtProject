@@ -72,6 +72,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_httpModule = new HttpModule();
     m_tabWidget->addTab(m_httpModule,QIcon(),tr("HTTP"));
 
+    //创建 MQTT 模块 → 标签页 4
+
 
     setCentralWidget(m_tabWidget);
     setupMenuBar();

@@ -20,8 +20,11 @@ Rectangle {
 
     function cardC() { return nightMode ? "#252536" : "white" }
     function borderC() { return nightMode ? "#3a3a4a" : "#e0e0e0" }
-    function subC() { return nightMode ? "#888" : "#ffff" }
+    function subC() { return nightMode ? "#fff" : "black" }
     function acC() { return nightMode ? "#60a5fa" : "#0078D4" }
+    function setEdit(){
+
+    }
 
 
     ColumnLayout {
@@ -60,14 +63,14 @@ Rectangle {
                 TextField {
                     id: urlEdit
                     Layout.fillWidth: true
-                    text: "http://httpbin.org/get"
+                    text: httpBackend? httpBackend.lastUrl : "http://httpbin.org/get"
                 }
 
                 // 请求头输入
                 Text{ text: qsTr("请求头(每行 key:value)"); color: subC()}
                 TextField {
                     id: headerEdit
-                    text: "Content-Type: application/json"
+                    text:  httpBackend? httpBackend.lastHeader :"Content-Type: application/json"
                     Layout.fillWidth: true
                 }
 
@@ -75,7 +78,7 @@ Rectangle {
                 Text{ text: qsTr("请求Body"); color: subC()}
                 TextField {
                     id: bodyEdit
-
+                    placeholderText: "除GET和DELETE请求外需要合法JSON，即需要双引号"
                     Layout.fillWidth: true
                 }
             }
@@ -114,6 +117,31 @@ Rectangle {
                 }
                 onClicked: {
                     if (httpBackend) httpBackend.cancelRequest()
+                }
+            }
+            Button {
+                text: "保存配置"
+                background: Rectangle{
+                    radius:4
+                }
+                onClicked: {
+                    if (httpBackend) {
+                        httpBackend.onSaveConfigClicked(
+                                    urlEdit.text,
+                                    headerEdit.text
+                                    )
+                    }
+                }
+            }
+            Button {
+                text: "加载配置"
+                background: Rectangle{
+                    radius:4
+                }
+                onClicked: {
+                    if (httpBackend){
+                        httpBackend.onLoadConfigClicked()
+                    }
                 }
             }
             Label {

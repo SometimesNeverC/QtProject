@@ -53,6 +53,7 @@ void TcpModule::setupConfigUi()
     m_actionLayout->addStretch();
     upDataForm(false);
 
+    //加载上一次的配置
     auto *s = SettingsManager::instance();
     if(!s->lastTcpIp().isEmpty()){
         ui->IP_lineEdit->setText(s->lastTcpIp());
@@ -189,7 +190,7 @@ void TcpModule::onSaveConfigClicked()
     auto *s = SettingsManager::instance();
     s->setLastTcpIp(Ip);
     s->setLastTcpPort(Port);
-    appendLog(tr("Configuration saved: %1 %2").arg(Ip).arg(Port), QColor(0x00AA55));
+    appendLog(tr("Configuration saved: %1 %2").arg(Ip,Port), QColor(0x00AA55));
 }
 
 void TcpModule::onLoadConfigClicked()
@@ -200,5 +201,5 @@ void TcpModule::onLoadConfigClicked()
     if(Ip.isEmpty() || !Port) return;
     ui->IP_lineEdit->setText(Ip);
     ui->PORT_lineEdit->setText(QString::number(Port));
-    appendLog(tr("Configuration loaded: %1 %2").arg(Ip).arg(Port), QColor(0x0078D4));
+    appendLog(tr("Configuration loaded: %1 %2").arg(Ip,Port), QColor(0x0078D4));
 }

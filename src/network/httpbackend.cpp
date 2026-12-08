@@ -4,11 +4,18 @@
 #include <QByteArray>
 #include <QVariant>
 #include <QDebug>
+#include "settingsmanager.h"
 
 HttpBackend::HttpBackend(QObject *parent)
     : QObject(parent)
 {
     m_nam = new QNetworkAccessManager(this);
+
+    auto *s = SettingsManager::instance();
+    QString url = s->lastHttpUrl();
+    QString header = s->lastHttpHeaders();
+    if(!url.isEmpty()) m_url = url;
+    if(!header.isEmpty()) m_header = header;
 }
 
 HttpBackend::~HttpBackend()
@@ -95,6 +102,29 @@ void HttpBackend::addLog(const QString &msg)
     emit logMessage(msg);
 }
 
+void HttpBackend::onSaveConfigClicked(const QString &url, const QString &headers)
+{
+    if(url.isEmpty() || headers.isEmpty()) return ;
+    auto *s = SettingsManager::instance();
+    s->setLastHttpUrl(url);
+    s->setLastHttpHeaders(headers);
+    emit onSave(url,headers);
+}
+
+void HttpBackend::onLoadConfigClicked()
+{
+    auto *s = SettingsManager::instance();
+    QString url = s->lastHttpUrl();
+    QString header = s->lastHttpHeaders();
+    if(url.isEmpty() || header.isEmpty()) return;
+    m_url = url;
+    m_header = header;
+    // 信号触发QML界面更新
+    emit urlChanged();
+    emit headerChanged();
+    emit onLoad(url,header);
+}
+
 void HttpBackend::onReplyFinished()
 {
     auto reply = m_activeReply;
@@ -159,3 +189,5 @@ QString HttpBackend::responseBody() const { return m_responseBody; }
 QString HttpBackend::responseHeaders() const { return m_responseHeaders; }
 bool HttpBackend::isBusy() const { return m_isBusy; }
 QString HttpBackend::lastError() const { return m_lastError; }
+QString HttpBackend::lastHeader() const{return m_header;}
+QString HttpBackend::lastUrl() const{return m_url;}

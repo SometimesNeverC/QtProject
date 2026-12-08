@@ -79,19 +79,18 @@ public:
     void setLastUdpPort(int port) { m_settings.setValue("UDP/LastPort", port); }
 
     //TCP 配置
-    quint16 lastTcpPort() const {
-        return m_settings.value("TCP/LastPort", 8000).toUInt();
-    }
-    void setLastTcpPort(quint16 port) {
-        m_settings.setValue("TCP/LastPort",port);
-    }
+    quint16 lastTcpPort() const {return m_settings.value("TCP/LastPort", 8000).toUInt();}
+    void setLastTcpPort(quint16 port) { m_settings.setValue("TCP/LastPort",port);}
 
-    QString lastTcpIp() const{
-        return m_settings.value("TCP/LastIp").toString();
-    }
-    void setLastTcpIp(const QString &Ip){
-        m_settings.setValue("TCP/LastIp",Ip);
-    }
+    QString lastTcpIp() const{return m_settings.value("TCP/LastIp").toString();}
+    void setLastTcpIp(const QString &Ip){m_settings.setValue("TCP/LastIp",Ip);}
+
+    //Http配置
+    QString lastHttpUrl() const{return m_settings.value("Http/LastUrl").toString();}
+    void setLastHttpUrl(const QString &url){m_settings.setValue("Http/LastUrl",url);}
+
+    QString lastHttpHeaders() const{return m_settings.value("Http/LastHeaders").toString();}
+    void setLastHttpHeaders(const QString &headers){m_settings.setValue("Http/LastHeaders",headers);}
 
     // 通用 setValue / value（UDP 等模块直接使用）
     void setValue(const QString &key, const QVariant &value) { m_settings.setValue(key, value); }

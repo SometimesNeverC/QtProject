@@ -16,6 +16,8 @@ class HttpBackend : public QObject
     Q_PROPERTY(QString responseHeaders READ responseHeaders NOTIFY responseHeadersChanged)
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
+    Q_PROPERTY(QString lastUrl READ lastUrl NOTIFY urlChanged)
+    Q_PROPERTY(QString lastHeader READ lastHeader NOTIFY headerChanged)
 
 public:
     explicit HttpBackend(QObject *parent = nullptr);
@@ -28,6 +30,10 @@ public:
                                  const QString &headers);
     Q_INVOKABLE void cancelRequest();
     Q_INVOKABLE void addLog(const QString &msg);
+    //保存最后一次的配置
+    Q_INVOKABLE void onSaveConfigClicked(const QString &url,const QString &headers);
+    //加载最后一次的配置
+    Q_INVOKABLE void onLoadConfigClicked();
 
     // getter for Q_PROPERTY
     int statusCode() const;
@@ -36,6 +42,8 @@ public:
     QString responseHeaders() const;
     bool isBusy() const;
     QString lastError() const;
+    QString lastHeader() const;
+    QString lastUrl() const;
 
 signals:
     void statusCodeChanged(int);
@@ -45,6 +53,12 @@ signals:
     void isBusyChanged(bool);
     void lastErrorChanged(const QString&);
     void logMessage(const QString&); // 输出日志给QML
+    void urlChanged();
+    void headerChanged();
+
+    //显示配置成功或加载配置成功信号
+    void onSave(const QString&,const QString&);
+    void onLoad(const QString&,const QString&);
 
 private slots:
     void onReplyFinished();
@@ -66,6 +80,8 @@ private:
     QString m_responseHeaders = "";
     bool m_isBusy = false;
     QString m_lastError = "失败";
+    QString m_url = "http://httpbin.org/get";
+    QString m_header = "Content-Type: application/json";
 };
 
 #endif // HTTPBACKEND_H

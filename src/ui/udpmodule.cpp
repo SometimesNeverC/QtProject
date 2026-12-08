@@ -54,7 +54,7 @@ UdpModule::UdpModule(QWidget *parent) : ModuleBase(parent)
     });
 }
 
-UdpModule::~UdpModule() { if (m_isOpen) close(); }
+UdpModule::~UdpModule() { }
 
 // ============================================================================
 // QML UI 初始化

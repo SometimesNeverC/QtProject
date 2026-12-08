@@ -13,21 +13,15 @@ HttpModule::HttpModule(QWidget *parent)
     m_backend = new HttpBackend(this);
     // 隐藏 ModuleBase 的配置区（改用 QML 配置面板）
     m_configGroupBox->hide();
-    // m_rxGroupBox->hide();
-    // m_txGroupBox->hide();
-    // m_sendBtn->hide();
-    // m_clearRxBtn->hide();;
-    // m_clearTxBtn->hide();
-    // m_statusLabel->hide();
     // 加载 QML 配置界面
     setupQmlUI();
-    //打开发送按钮
-    m_sendBtn->setEnabled(true);
 
     //链接信号与槽
     connect(m_backend,&HttpBackend::responseHeadersChanged,this,&HttpModule::handleHeaderData);
     connect(m_backend,&HttpBackend::responseBodyChanged,this,&HttpModule::handleDataReceived);
-
+    connect(m_backend,&HttpBackend::logMessage,this,&HttpModule::handleLogMes);
+    connect(m_backend,&HttpBackend::onSave,this,&HttpModule::handleOnSave);
+    connect(m_backend,&HttpBackend::onLoad,this,&HttpModule::handleOnLoad);
 }
 
 void HttpModule::setupQmlUI()
@@ -108,4 +102,19 @@ void HttpModule::handleDataReceived(QString data)
 {
     appendLog(tr("响应体"),QColor(0x00aaff));
     appendRxData(data.toLocal8Bit());
+}
+
+void HttpModule::handleLogMes(QString str)
+{
+    appendLog("消息提示" + str,QColor(0xFF8C00));
+}
+
+void HttpModule::handleOnSave(QString url, QString header)
+{
+    appendLog(tr("Configuration saved: %1 %2").arg(url,header), QColor(0x00AA55));
+}
+
+void HttpModule::handleOnLoad(QString url, QString header)
+{
+    appendLog(tr("Configuration saved: %1 %2").arg(url,header), QColor(0x00AA55));
 }

@@ -52,7 +52,6 @@ public:
 
     // ===== ModuleBase 纯虚函数 =====
     bool    open() override;
-    void    close() override;
     qint64  writeData(const QByteArray &data) override;
     QString moduleName() const override { return "UDP"; }
     void    retranslateUi() override;
@@ -63,6 +62,7 @@ public:
     Q_INVOKABLE void saveConfig(int localPort, const QString &targetIp, int targetPort);
     Q_INVOKABLE void loadConfig();
     Q_INVOKABLE QString localAddresses() const;
+    Q_INVOKABLE void close() override;
 
     // ===== QML 可读写的属性 =====
     int localPort() const { return m_localPort; }
