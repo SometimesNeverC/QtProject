@@ -19,6 +19,7 @@ add_library(Network STATIC
     udpbackend.h        udpbackend.cpp
     tcpbackend.h tcpbackend.cpp
     httpbackend.h httpbackend.cpp
+    mqttbackend.h mqttbackend.cpp
 )
 
 # 头文件搜索路径

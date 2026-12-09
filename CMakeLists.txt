@@ -77,12 +77,7 @@ find_package(Qt5 REQUIRED COMPONENTS
     Network           # 网络通信：QUdpSocket、QTcpSocket 等
     OpenGL            # OpenGL 渲染窗口（Qt5 中对应 Qt5::OpenGL）
     QuickWidgets      # 在 QWidget 窗口中嵌入 QML 界面
-)
-
-add_library(Qt5::Mqtt UNKNOWN IMPORTED)
-set_target_properties(Qt5::Mqtt PROPERTIES
-    INTERFACE_INCLUDE_DIRECTORIES "D:/QtInstall/5.15.2/mingw81_64/include"
-    IMPORTED_LOCATION "D:/QtInstall/5.15.2/mingw81_64/lib/libQt5Mqtt.a"
+    Mqtt
 )
 
 # ---- 子目录（严格按依赖顺序） ----

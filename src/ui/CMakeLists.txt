@@ -26,6 +26,7 @@ add_library(UI STATIC
     tcpmodule.h tcpmodule.cpp tcpmodule.ui
     http.qrc
     httpmodule.h httpmodule.cpp
+    mqttmodule.h mqttmodule.cpp
     # UDP 模块专用 QML 资源
 )
 
