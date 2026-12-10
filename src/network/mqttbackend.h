@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QTimer>
 #include <QTcpSocket>
+#include <QDebug>
 
 class MqttBackend : public QObject
 {
@@ -36,11 +37,13 @@ public:
                                     quint8 qos, quint16 packetId);
     QByteArray buildPingReqPacket();
     QByteArray buildDisconnectPacket();
+    void unsubscribe(const QString &topic);
 
 signals:
     // 对外通知，给上层 MqttModule 绑定
     void connectedSuccess();
     void disconnected();
+    void messageReceived(const QString &topic, const QByteArray &payload);
     void messageArrived(const QString &topic,
                         const QByteArray &payload, quint8 qos);
     void errorOccur(const QString &errMsg);
@@ -70,6 +73,10 @@ private:
     bool connected = false;
     quint16 keepAlive = 0;
     quint16 nextPacketId = 1;
+
+    QString m_clientId;
+    QString m_username;
+    QString m_password;
 
 };
 

@@ -27,6 +27,7 @@ add_library(UI STATIC
     http.qrc
     httpmodule.h httpmodule.cpp
     mqttmodule.h mqttmodule.cpp
+    mqtt.qrc
     # UDP 模块专用 QML 资源
 )
 

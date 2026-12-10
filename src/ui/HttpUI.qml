@@ -7,13 +7,13 @@ Rectangle {
     id: root
     color: nightMode ? "#1a1a2e" : "#f0f2f5"
 
-    onHttpBackendChanged: {
-        console.log("httpBackend 被更新为：", httpBackend)
-    }
+    // onHttpBackendChanged: {
+    //     console.log("httpBackend 被更新为：", httpBackend)
+    // }
 
-    Component.onCompleted: {
-        console.log("onCompleted: httpBackend = ", httpBackend)
-    }
+    // Component.onCompleted: {
+    //     console.log("onCompleted: httpBackend = ", httpBackend)
+    // }
     property QtObject httpBackend: null   ///< HttpBackend* — Network 层后端
     property QtObject module: null    ///< HttpModule*  — UI 层模块
     property bool nightMode: false
@@ -22,9 +22,6 @@ Rectangle {
     function borderC() { return nightMode ? "#3a3a4a" : "#e0e0e0" }
     function subC() { return nightMode ? "#fff" : "black" }
     function acC() { return nightMode ? "#60a5fa" : "#0078D4" }
-    function setEdit(){
-
-    }
 
 
     ColumnLayout {

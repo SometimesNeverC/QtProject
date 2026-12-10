@@ -20,6 +20,7 @@
 #include "thememanager.h"
 #include "tcpmodule.h"
 #include "httpmodule.h"
+#include "mqttmodule.h"
 
 // TODO[练习1]: #include "settingsmanager.h"
 // TODO[练习2]: #include "languagemanager.h"

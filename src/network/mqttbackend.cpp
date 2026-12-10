@@ -6,6 +6,13 @@ MqttBackend::MqttBackend(QObject *parent)
     socket = new QTcpSocket(this);
     heartbeatTimer = new QTimer(this);
     heartbeatTimer->setSingleShot(false);
+
+    //连接信号与槽
+    connect(socket, &QTcpSocket::readyRead, this, &MqttBackend::onReadyRead);
+    connect(socket, &QTcpSocket::connected, this, &MqttBackend::onSocketConnected);
+    connect(socket, &QTcpSocket::disconnected, this, &MqttBackend::onSocketDisconnected);
+    connect(socket, &QTcpSocket::errorOccurred, this, &MqttBackend::onSocketError);
+    connect(heartbeatTimer, &QTimer::timeout, this, &MqttBackend::onHeartbeatTimeout);
 }
 
 void MqttBackend::connectToServer(const QString &host, quint16 port,
@@ -18,13 +25,16 @@ void MqttBackend::connectToServer(const QString &host, quint16 port,
         emit errorOccur("Socket 已经连接或正在连接");
         return;
     }
+    m_clientId = clientId;
+    m_username = username;
+    m_password = password;
     keepAlive = keepAliveSeconds;
     socket->connectToHost(host,port);
 }
 
 void MqttBackend::publish(const QString &topic,
                           const QByteArray &payload,
-                          quint8 qos, bool retain = false)
+                          quint8 qos, bool retain)
 {
     if(!connected){
         emit errorOccur("未连接，无法发布消息");
@@ -50,6 +60,7 @@ void MqttBackend::subscribe(const QString &topic, quint8 qos)
     quint16 pid = nextPacketId++;
     if (nextPacketId == 0) nextPacketId = 1;
     QByteArray pkt = buildSubscribePacket(topic, qos, pid);
+    qDebug() << "订阅" + pkt ;
     socket->write(pkt);
 }
 
@@ -73,11 +84,11 @@ QByteArray MqttBackend::buildConnectPacket(const QString &clientId,
     QByteArray packet;
     //协议名“Mqtt”（固定）
     //字符串长度(2字节大端)
-    packet.append(0x00);
-    packet.append(0x04);
+    packet.append(static_cast<char>(0x00));
+    packet.append(static_cast<char>(0x04));
     packet.append("MQTT");
     //Mqtt3.1.1
-    packet.append(0x04);
+    packet.append(static_cast<char>(0x04));
 
     //连接标志(1字节)
     // bit7: User Name Flag
@@ -119,8 +130,8 @@ QByteArray MqttBackend::buildConnectPacket(const QString &clientId,
 
     QByteArray result;
     result.append(0x10); // CONNECT报文类型
-    encodeRemainingLength(result, packet.size());
-    result.append(packet);
+    encodeRemainingLength(result, packet.size()); //追加剩余长度
+    result.append(packet); //追加可变头＋有效负载
     return result;
 }
 
@@ -191,6 +202,14 @@ QByteArray MqttBackend::buildDisconnectPacket()
     return pkt;
 }
 
+void MqttBackend::unsubscribe(const QString &topic)
+{
+    // 这里你自己实现：拼装 UNSUBSCRIBE 报文 + 通过 QTcpSocket write 发送
+    // 示例框架：
+    // QByteArray pkt = buildUnsubscribePacket(topic, packetId);
+    // m_tcpSocket->write(pkt);
+}
+
 std::pair<quint32, int> MqttBackend::decodeRemainingLength(const QByteArray &data, int startPos)
 {
     quint32 value = 0;
@@ -213,6 +232,7 @@ int MqttBackend::encodeRemainingLength(QByteArray &out, quint32 len)
     int cnt = 0;
     do
     {
+        //每字节低 7 bit 存数值；最高 bit（0x80）是 “还有后续字节” 标记
         quint8 byte = len % 128;
         len /= 128;
         if (len > 0)
@@ -292,6 +312,7 @@ void MqttBackend::handlePacket(const QByteArray &packet)
             pktId = (static_cast<quint8>(packet[pos]) << 8) | static_cast<quint8>(packet[pos+1]);
             pos += 2;
         }
+        qDebug() << pktId;
         QByteArray payload = packet.mid(pos);
         emit messageArrived(topic, payload, qos);
     }
@@ -311,7 +332,11 @@ void MqttBackend::handlePacket(const QByteArray &packet)
 
 void MqttBackend::onSocketConnected()
 {
-    QByteArray pkt = buildConnectPacket("testClient", "", "", 60);
+    qDebug() << "backend Connect";
+    QByteArray pkt = buildConnectPacket(m_clientId,
+                                        m_username,
+                                        m_password,
+                                        keepAlive);
     socket->write(pkt);
 }
 
