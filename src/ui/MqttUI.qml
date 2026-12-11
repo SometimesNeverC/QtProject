@@ -18,11 +18,20 @@ Rectangle {
     function acC() { return nightMode ? "#60a5fa" : "#0078D4" }
 
     Connections{
-            target: mainLayout.module
-            onMessageArrived: {
-                recvText.append("[" + new Date().toLocaleString() + "] topic:" + topic + "\n" + payload + "\n\n")
-            }
+        target: module
+
+        function onLogMsg(msg) {
+            // console.log(msg)
+            recvText.text += msg
+            recvText.cursorPosition = recvText.length
         }
+
+        function onMessageRecived(topic, payload) {
+
+            recvText.append("[" + new Date().toLocaleString() + "] topic:" + topic + "\n" + payload + "\n\n")
+            recvText.cursorPosition = recvText.length
+        }
+    }
 
     ColumnLayout{
         anchors.fill:mainLayout
@@ -75,7 +84,7 @@ Rectangle {
                     TextField{
                         id: hostEdit
                         Layout.fillWidth: true
-                        text: module? module.lastHost:"broker.emqx.io"
+                        text: module? module.lastHost:"127.0.0.1"
                     }
                 }
 
@@ -147,7 +156,6 @@ Rectangle {
                 text: qsTr("保存配置"); implicitHeight: 32;
                 onClicked: {
                     if (module) module.saveConfig(
-                        idEdit.text,
                         hostEdit.text,
                         portBox.value
                     )
@@ -165,141 +173,163 @@ Rectangle {
             Item { Layout.fillWidth: true }
         }
 
-        Rectangle{
-            Layout.fillWidth: true
-            implicitHeight: pubGrid.implicitHeight + 16
-            color: cardC(); radius: 6; border.color: borderC()
-            GridLayout{
-                id: pubGrid
-                anchors.left: parent.left; anchors.right: parent.right
-                anchors.top: parent.top; anchors.margins: 8
-                columns: 2; rowSpacing: 8; columnSpacing: 8
-
-                Text{ text: qsTr("发布主题"); color: subC() }
-                TextField{
-                    id: pubTopicEdit
-                    Layout.fillWidth: true
-                    placeholderText: "topic/test"
-                }
-
-                Text{ text: qsTr("QOS"); color: subC() }
-                ComboBox{
-                    id: pubQosBox
-                    model: ["0","1","2"]
-                    currentIndex: 0
-                }
-
-                Text{ text: qsTr("消息载荷"); color: subC() }
-                RowLayout{
-                    TextField{
-                        id: pubPayloadEdit
-                        Layout.fillWidth: true
-                        placeholderText: "hello mqtt"
-                    }
-                    Button{
-                        contentItem: Text {
-                            text: qsTr("发布"); color: "white"; font: subBtn.font
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        background: Rectangle{ radius:6; color: "#0078D4" }
-                        onClicked: {
-                            if(module){
-                                module.publishMsg(pubTopicEdit.text, pubPayloadEdit.text, parseInt(pubQosBox.currentText))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // ========== 新增：订阅主题区 ==========
-        Rectangle{
-            Layout.fillWidth: true
-            implicitHeight: subGrid.implicitHeight + 16
-            color: cardC(); radius: 6; border.color: borderC()
-            GridLayout{
-                id: subGrid
-                anchors.left: parent.left; anchors.right: parent.right
-                anchors.top: parent.top; anchors.margins: 8
-                columns: 2; rowSpacing: 8; columnSpacing: 8
-
-                Text{ text: qsTr("订阅主题"); color: subC() }
-                TextField{
-                    id: subTopicEdit
-                    Layout.fillWidth: true
-                    placeholderText: "topic/#"
-                }
-
-                Text{ text: qsTr("QOS"); color: subC() }
-                RowLayout{
-                    ComboBox{
-                        id: subQosBox
-                        model: ["0","1","2"]
-                        currentIndex: 0
-                    }
-                    Button{
-                        id:subBtn
-                        text: isSub ?qsTr("取消订阅"):qsTr("订阅")
-                        enabled: module != null
-                        contentItem: Text {
-                            text: subBtn.text; color: "white"; font: subBtn.font
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        background: Rectangle{
-                            radius:6
-                            color: isSub ? "#D13438"
-                                   : subBtn.enabled ? "#0078D4" : "#c0c0c0"
-                        }
-                        onClicked: {
-                            if(isSub){
-                                module.unsubscribeTopic(subTopicEdit.text)
-                            }else{
-                                module.subscribeTopic(
-                                    subTopicEdit.text,
-                                    parseInt(subQosBox.currentText)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // ========== 新增：接收消息展示区 ==========
-        Rectangle{
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            color: cardC(); radius: 6; border.color: borderC()
+        RowLayout{
+            spacing: 8
             ColumnLayout{
-                anchors.fill: parent
-                anchors.margins: 8
-                spacing:4
-                RowLayout{
-                    Layout.fillWidth:true
-                    Text{ text: qsTr("接收消息"); color: subC(); font.bold:true }
-                    Item{ Layout.fillWidth:true }
-                    Button{
-                        contentItem: Text {
-                            text: qsTr("清空"); color: "white"; font: subBtn.font
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignTop
+                // 订阅主题区
+                Rectangle{
+                    Layout.fillWidth: true
+                    implicitHeight: subGrid.implicitHeight + 16
+                    color: cardC(); radius: 6; border.color: borderC()
+                    GridLayout{
+                        id: subGrid
+                        anchors.left: parent.left; anchors.right: parent.right
+                        anchors.top: parent.top; anchors.margins: 8
+                        columns: 2; rowSpacing: 8; columnSpacing: 8
+
+                        Text{ text: qsTr("订阅主题"); color: subC() }
+                        TextField{
+                            id: subTopicEdit
+                            Layout.fillWidth: true
+                            placeholderText: "topic/#"
                         }
 
-                        background: Rectangle{ radius:4; color:"#666" }
-                        onClicked: recvText.text = ""
+                        Text{ text: qsTr("QOS"); color: subC() }
+                        RowLayout{
+                            ComboBox{
+                                id: subQosBox
+                                model: ["0","1","2"]
+                                currentIndex: 0
+                            }
+                            Button{
+                                id:subBtn
+                                text: isSub ?qsTr("取消订阅"):qsTr("订阅")
+                                enabled: module != null
+                                contentItem: Text {
+                                    text: subBtn.text; color: "white"; font: subBtn.font
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                background: Rectangle{
+                                    radius:6
+                                    color: isSub ? "#D13438"
+                                           : subBtn.enabled ? "#0078D4" : "#c0c0c0"
+                                }
+                                onClicked: {
+                                    if(isSub){
+                                        module.unsubscribeTopic(subTopicEdit.text)
+                                    }else{
+                                        module.subscribeTopic(
+                                            subTopicEdit.text,
+                                            parseInt(subQosBox.currentText)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-                TextEdit{
-                    id: recvText
-                    Layout.fillWidth:true
-                    Layout.fillHeight:true
-                    readOnly: true
-                    color: subC()
+
+                //发布主题消息区
+                Rectangle{
+                    Layout.fillWidth: true
+                    implicitHeight: pubGrid.implicitHeight + 16
+                    color: cardC(); radius: 6; border.color: borderC()
+                    GridLayout{
+                        id: pubGrid
+                        anchors.left: parent.left; anchors.right: parent.right
+                        anchors.top: parent.top; anchors.margins: 8
+                        columns: 2; rowSpacing: 8; columnSpacing: 8
+
+                        Text{ text: qsTr("发布主题"); color: subC() }
+                        TextField{
+                            id: pubTopicEdit
+                            Layout.fillWidth: true
+                            text:"qt/mqtt/demo/pub"
+                        }
+
+                        Text{ text: qsTr("QOS"); color: subC() }
+                        ComboBox{
+                            id: pubQosBox
+                            model: ["0","1","2"]
+                            currentIndex: 0
+                        }
+
+                        Text{ text: qsTr("消息载荷"); color: subC() }
+                        RowLayout{
+                            Layout.fillWidth: true
+                            spacing: 6
+                            TextField{
+                                id: pubPayloadEdit
+                                Layout.fillWidth: true
+                                // color: subC()
+                                font.family: "Consolas"
+                                font.pointSize: 10
+                                wrapMode: TextEdit.WrapAnywhere
+                                text:"hello mqtt"
+                                height: Math.max(60, contentHeight)
+                            }
+                            Button{
+                                contentItem: Text {
+                                    text: qsTr("发布"); color: "white"; font: subBtn.font
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                background: Rectangle{ radius:6; color: "#0078D4" }
+                                onClicked: {
+                                    if(module){
+                                        module.publishMsg(pubTopicEdit.text, pubPayloadEdit.text, parseInt(pubQosBox.currentText))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // 接收消息展示区
+            Rectangle{
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                color: cardC(); radius: 6; border.color: borderC()
+                ColumnLayout{
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    spacing:4
+                    RowLayout{
+                        Layout.fillWidth:true
+                        Text{ text: qsTr("接收消息"); color: subC(); font.bold:true }
+                        Item{ Layout.fillWidth:true }
+                        Button{
+                            contentItem: Text {
+                                text: qsTr("清空"); color: "white"; font: subBtn.font
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            background: Rectangle{ radius:4; color:"#666" }
+                            onClicked: recvText.text = ""
+                        }
+                    }
+                    ScrollView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        TextEdit{
+                            id: recvText
+                            width: parent.width
+                            height:Math.max(120,contentHeight)
+                            readOnly: true
+                            color: subC()
+                            textFormat: TextEdit.RichText
+                            font.family: "Consolas"
+                            font.pointSize: 10
+                            wrapMode: TextEdit.WrapAnywhere   // 自动折行
+                        }
+                    }
                 }
             }
         }
     }
-
 }

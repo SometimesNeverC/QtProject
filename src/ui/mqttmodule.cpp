@@ -1,5 +1,6 @@
 #include "mqttmodule.h"
 #include "thememanager.h"
+#include "settingsmanager.h"
 #include <QVBoxLayout>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -19,6 +20,7 @@ MqttModule::MqttModule(QWidget *parent):ModuleBase{parent}
     m_sendBtn->hide();
     m_clearRxBtn->hide();
     m_clearTxBtn->hide();
+    m_statusLabel->hide();
     //生成随机ClientID
     m_clientId = generateClientId();
     // 加载 QML 配置界面
@@ -27,16 +29,19 @@ MqttModule::MqttModule(QWidget *parent):ModuleBase{parent}
     connect(m_backend,&MqttBackend::connectedSuccess,this,&MqttModule::onBackendConnectedSuccess);
     connect(m_backend,&MqttBackend::disconnected,this,&MqttModule::onBackendDisconnected);
     connect(m_backend,&MqttBackend::errorOccur,this,&MqttModule::onBackendErrorOccur);
-    connect(m_backend, &MqttBackend::messageReceived, this, [this](const QString &topic, const QByteArray &payload){
-        emit messageArrived(topic, QString::fromUtf8(payload));
+    connect(m_backend, &MqttBackend::messageArrived, this, [this](const QString &topic, const QByteArray &payload,quint8){
+        emit messageRecived(topic, QString::fromUtf8(payload));
     });
+    connect(m_backend,&MqttBackend::subscribeAck,this,&MqttModule::onBackendSubscribeAck);
+    connect(m_backend, &MqttBackend::unsubscribeAck, this,&MqttModule::onBackendUnsubscribeAck);
+
 }
 //初始化界面
 void MqttModule::setupQmlUi()
 {
     m_quickWidget = new QQuickWidget(this);
     m_quickWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    m_quickWidget->setFixedHeight(800);
+    m_quickWidget->setFixedHeight(660);
 
     // 检查 QML 加载错误
     if (m_quickWidget->status() == QQuickWidget::Error) {
@@ -102,19 +107,31 @@ void MqttModule::close()
     if (m_backend)
     {
         m_backend->disconnectFromServer();
+        addLog(tr("disconnected"), QColor(0xFF8C00));
     }
 }
 //保存配置信息
-void MqttModule::saveConfig(const QString &cid,
-                            const QString &host,
-                            quint16 port)
+void MqttModule::saveConfig(const QString &host, quint16 port)
 {
-
+    if(host.isEmpty() | !port) return;
+    auto *s = SettingsManager::instance();
+    s->setLastMqttHost(host);
+    s->setLastMqttPort(port);
+    addLog(tr("Configuration saved: %1 %2").arg(host,QString::number(port)), QColor(0x00aa55));
 }
 //加载配置信息
 void MqttModule::loadConfig()
 {
+    auto *s = SettingsManager::instance();
+    QString host = s->lastMqttHost();
+    quint16 port = s->lastMqttPort();
+    if(host.isEmpty() | !port) return;
+    m_lastHost = host;
+    m_lastPort = port;
 
+    emit lastHostChanged();
+    emit lastPortChanged();
+    addLog(tr("Configuration load: %1%2").arg(host,QString::number(port)), QColor(0x0078D4));
 }
 //随机生成ClientId函数
 QString MqttModule::generateClientId()
@@ -133,21 +150,57 @@ QString MqttModule::generateClientId()
     }
     return prefix + randStr;
 }
+
+QString MqttModule::addLog(const QString &text, const QColor &color)
+{
+    QString time = QDateTime::currentDateTime().toString("[hh:mm:ss]");
+    QString html = QString("<span style = 'color:%1;'> %2%3</span><br>")
+                       .arg(color.name(),time,text.toHtmlEscaped());
+    emit logMsg(html);
+    return html;
+}
 //响应后端信号
 void MqttModule::onBackendConnectedSuccess()
 {
+    addLog(tr("connected!"),Qt::green);
     setIsBound(true);
 }
 
 void MqttModule::onBackendDisconnected()
 {
     setIsBound(false);
+    addLog(tr("disconnected"), QColor(0xFF8C00));
 }
 
 void MqttModule::onBackendErrorOccur(const QString &err)
 {
-    //Q_UNUSED(err);
+    addLog(err,QColor(Qt::red));
     qDebug() << err;
+}
+
+void MqttModule::onBackendSubscribeAck(quint16 packetId, const QVector<quint8> &returnCodes)
+{
+    Q_UNUSED(packetId);
+    // MQTT3.1.1：0x00,0x01,0x02 成功；0x80 失败
+    bool ok = false;
+    for (quint8 code : returnCodes)
+    {
+        if (code != 0x80)
+        {
+            ok = true;
+            addLog(tr("订阅成功"),Qt::green);
+            break;
+        }
+    }
+    qDebug() << "169module" <<ok;
+    setIsSubscribed(ok);
+}
+
+void MqttModule::onBackendUnsubscribeAck(quint16 packetId)
+{
+    Q_UNUSED(packetId);
+    // 收到取消订阅应答，置为未订阅状态
+    setIsSubscribed(false);
 }
 
 void MqttModule::publishMsg(const QString &topic, const QString &payload, int qos)
@@ -229,6 +282,14 @@ void MqttModule::setIsBound(bool v)
     {
         m_isBound = v;
         emit isBoundChanged();
+    }
+}
+
+void MqttModule::setIsSubscribed(bool v)
+{
+    if(m_isSubscribe != v){
+        m_isSubscribe = v;
+        emit isSubscribeChanged();
     }
 }
 //getter接口

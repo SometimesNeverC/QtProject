@@ -47,6 +47,7 @@ void MqttBackend::publish(const QString &topic,
         if (nextPacketId == 0) nextPacketId = 1;
     }
     QByteArray pkt = buildPublishPacket(topic, payload, qos, retain, pid);
+    // qDebug() << "write ret:" << socket->write(pkt);
     socket->write(pkt);
 }
 
@@ -61,6 +62,28 @@ void MqttBackend::subscribe(const QString &topic, quint8 qos)
     if (nextPacketId == 0) nextPacketId = 1;
     QByteArray pkt = buildSubscribePacket(topic, qos, pid);
     qDebug() << "订阅" + pkt ;
+    socket->write(pkt);
+}
+
+void MqttBackend::unsubscribe(const QString &topic)
+{
+    if (!connected)
+    {
+        emit errorOccur("未连接，无法取消订阅");
+        return;
+    }
+    if (topic.trimmed().isEmpty())
+    {
+        emit errorOccur("取消订阅主题不能为空");
+        return;
+    }
+
+    quint16 pid = nextPacketId++;
+    if (nextPacketId == 0)
+        nextPacketId = 1;
+
+    QByteArray pkt = buildUnSubscribePacket(topic, pid);
+    qDebug() << "unsubscribe pkt:" << pkt.toHex(' ');
     socket->write(pkt);
 }
 
@@ -202,12 +225,24 @@ QByteArray MqttBackend::buildDisconnectPacket()
     return pkt;
 }
 
-void MqttBackend::unsubscribe(const QString &topic)
+QByteArray MqttBackend::buildUnSubscribePacket(const QString &topic, quint16 packetId)
 {
-    // 这里你自己实现：拼装 UNSUBSCRIBE 报文 + 通过 QTcpSocket write 发送
-    // 示例框架：
-    // QByteArray pkt = buildUnsubscribePacket(topic, packetId);
-    // m_tcpSocket->write(pkt);
+    QByteArray var;
+    // 可变头：报文 ID
+    var.append(static_cast<char>(packetId >> 8));
+    var.append(static_cast<char>(packetId & 0xFF));
+
+    // 载荷：主题（大端长度 + 主题 utf8）
+    QByteArray topicBuf = topic.toUtf8();
+    var.append(static_cast<char>(topicBuf.size() >> 8));
+    var.append(static_cast<char>(topicBuf.size() & 0xFF));
+    var.append(topicBuf);
+
+    QByteArray pkt;
+    pkt.append(static_cast<char>(0xA2)); // 固定头：UNSUBSCRIBE，保留位固定 0010
+    encodeRemainingLength(pkt, var.size());
+    pkt.append(var);
+    return pkt;
 }
 
 std::pair<quint32, int> MqttBackend::decodeRemainingLength(const QByteArray &data, int startPos)
@@ -269,8 +304,12 @@ void MqttBackend::processRecvBuffer()
 
 void MqttBackend::handlePacket(const QByteArray &packet)
 {
+    if (packet.isEmpty())
+        return;
+
     quint8 first = static_cast<quint8>(packet[0]);
     quint8 type = first & 0xF0;
+    qDebug() << "280type " << QString::number(type,16);
 
     if (type == 0x20) // CONNACK
     {
@@ -294,10 +333,15 @@ void MqttBackend::handlePacket(const QByteArray &packet)
         auto [remLen, lenBytes] = decodeRemainingLength(packet, pos);
         pos += lenBytes;
 
+        // 剩余长度 + 当前位置不能越界
+        if (pos + remLen > packet.size())
+            return;
+
         if (pos + 2 > packet.size())
             return;
         quint16 topicLen = (static_cast<quint8>(packet[pos]) << 8) | static_cast<quint8>(packet[pos+1]);
         pos += 2;
+
         if (pos + topicLen > packet.size())
             return;
         QString topic = QString::fromUtf8(packet.mid(pos, topicLen));
@@ -312,17 +356,49 @@ void MqttBackend::handlePacket(const QByteArray &packet)
             pktId = (static_cast<quint8>(packet[pos]) << 8) | static_cast<quint8>(packet[pos+1]);
             pos += 2;
         }
-        qDebug() << pktId;
+        Q_UNUSED(pktId);
         QByteArray payload = packet.mid(pos);
         emit messageArrived(topic, payload, qos);
     }
-    else if (type == 0x40) // PUBACK
+    else if (type == 0x40) // PUBACK QoS1应答
     {
-        // QoS1 发布应答，你可以在这里维护未应答列表
+        int pos = 1;
+        auto [remLen, lenBytes] = decodeRemainingLength(packet, pos);
+        pos += lenBytes;
+        if (remLen != 2 || pos + 2 > packet.size())
+            return;
+        quint16 pktId = (static_cast<quint8>(packet[pos]) << 8) | static_cast<quint8>(packet[pos+1]);
+        emit pubAckReceived(pktId);
     }
     else if (type == 0x90) // SUBACK
     {
-        // 订阅应答
+        int pos = 1;
+        auto [remLen, lenBytes] = decodeRemainingLength(packet, pos);
+        pos += lenBytes;
+        int end = pos + remLen;
+        if (end > packet.size() || remLen < 3)
+            return;
+
+        quint16 pktId = (static_cast<quint8>(packet[pos]) << 8) | static_cast<quint8>(packet[pos+1]);
+        pos += 2;
+
+        QVector<quint8> codes;
+        while (pos < end)
+        {
+            codes.append(static_cast<quint8>(packet[pos]));
+            pos++;
+        }
+        emit subscribeAck(pktId, codes);
+    }
+    else if (type == 0xB0) // UNSUBACK 取消订阅应答
+    {
+        int pos = 1;
+        auto [remLen, lenBytes] = decodeRemainingLength(packet, pos);
+        pos += lenBytes;
+        if (remLen != 2 || pos + 2 > packet.size())
+            return;
+        quint16 pktId = (static_cast<quint8>(packet[pos]) << 8) | static_cast<quint8>(packet[pos+1]);
+        emit unsubscribeAck(pktId);
     }
     else if (type == 0xD0) // PINGRESP
     {
@@ -365,4 +441,3 @@ void MqttBackend::onHeartbeatTimeout()
     // 简单策略：发完 PINGREQ 后，下一次超时还没收到 PINGRESP 就断开
     // 进阶方案：单独一个 pingRespWait 标记
 }
-

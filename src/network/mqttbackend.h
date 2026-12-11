@@ -22,6 +22,7 @@ public:
                  const QByteArray &payload,
                  quint8 qos, bool retain = false);
     void subscribe(const QString &topic, quint8 qos);
+    void unsubscribe(const QString &topic);
     void disconnectFromServer();
     //报文构造函数
     QByteArray buildConnectPacket(const QString &clientId,
@@ -37,15 +38,17 @@ public:
                                     quint8 qos, quint16 packetId);
     QByteArray buildPingReqPacket();
     QByteArray buildDisconnectPacket();
-    void unsubscribe(const QString &topic);
+    QByteArray buildUnSubscribePacket(const QString &topic, quint16 packetId);
 
 signals:
     // 对外通知，给上层 MqttModule 绑定
     void connectedSuccess();
     void disconnected();
-    void messageReceived(const QString &topic, const QByteArray &payload);
     void messageArrived(const QString &topic,
                         const QByteArray &payload, quint8 qos);
+    void pubAckReceived(quint16 packetId);
+    void subscribeAck(quint16 packetId, const QVector<quint8> &returnCodes);
+    void unsubscribeAck(quint16 packetId);
     void errorOccur(const QString &errMsg);
 
 private slots:
@@ -62,6 +65,17 @@ private:
                                                   int startPos);
     int encodeRemainingLength(QByteArray &out, quint32 len);
 
+    // pending 表：跟踪等待应答的包
+    struct PendingPub
+    {
+        quint16 pktId;
+        QString topic;
+        QByteArray payload;
+        quint8 qos;
+    };
+    QMap<quint16, PendingPub> pendingPublish;
+    QMap<quint16, QString> pendingSubscribe;
+
     // 一条完整报文解析完成后进入这里
     void handlePacket(const QByteArray &packet);
 
@@ -77,7 +91,6 @@ private:
     QString m_clientId;
     QString m_username;
     QString m_password;
-
 };
 
 #endif // MQTTBACKEND_H

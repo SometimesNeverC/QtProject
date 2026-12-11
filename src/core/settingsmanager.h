@@ -92,6 +92,13 @@ public:
     QString lastHttpHeaders() const{return m_settings.value("Http/LastHeaders").toString();}
     void setLastHttpHeaders(const QString &headers){m_settings.setValue("Http/LastHeaders",headers);}
 
+    //Mqtt配置
+    QString lastMqttHost() const{return m_settings.value("Mqtt/LastHost").toString();}
+    void setLastMqttHost(const QString &host){m_settings.setValue("Mqtt/LastHost",host);}
+
+    quint16 lastMqttPort() const{return m_settings.value("Mqtt/LastPort").toUInt();}
+    void setLastMqttPort(quint16 port){m_settings.setValue("Mqtt/LastPort",port);}
+
     // 通用 setValue / value（UDP 等模块直接使用）
     void setValue(const QString &key, const QVariant &value) { m_settings.setValue(key, value); }
     QVariant value(const QString &key, const QVariant &defaultValue = QVariant()) const { return m_settings.value(key, defaultValue); }
